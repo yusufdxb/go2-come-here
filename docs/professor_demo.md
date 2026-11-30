@@ -6,9 +6,9 @@ if needed, walks straight toward them, and stops about 0.8 m away. That is the
 whole demo.
 
 Status: every step below is implemented and exercised in software (unit tests,
-a multi-process dry run, a mock-mode launch). **None of the current code has
-been run on the robot yet.** The lab ladder in this document is how it gets
-validated. Record failures, not just successes.
+a multi-process dry run, a mock-mode launch). The lab ladder in this document is the
+on-robot validation procedure; dated live results are in the
+[README](../README.md#live-hardware-result). Record failures as well as successes.
 
 ## What runs
 

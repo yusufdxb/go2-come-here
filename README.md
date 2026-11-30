@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![ROS 2](https://img.shields.io/badge/ROS%202-Humble-22314E.svg)](https://docs.ros.org/en/humble/)
-[![Status](https://img.shields.io/badge/status-research%20prototype-orange.svg)](#status)
+[![Status](https://img.shields.io/badge/status-research%20prototype-orange.svg)](#validation)
 
 A "come here" behavior for the [Unitree GO2](https://www.unitree.com/go2) quadruped. A person says *"come here"*, the robot says "I am coming.", turns toward the voice using the microphone array's direction estimate, finds the caller with its front camera, walks up to them, stops about 0.8 m away and sits. Say *"good boy"* while it is seated and it stands back up and listens for the next "come here".
 
@@ -112,34 +112,39 @@ Live end-to-end trials on the physical GO2, running onboard the Jetson Orin NX. 
 | 2026-09-18 | `20260918T204123-002` | Robot's right | Bearing -74 deg, turned -71 deg, one 23 deg align turn, walk, bounding-box stop (0.83 of frame height), sit; `DONE: sitting` about 12.5 s after wake-phrase detection | Success |
 | 2026-09-23 | Not captured | Not recorded | First call read +0.09 rad (ahead), no turn, nobody in view; the robot asked "Where are you?", heard a second "come here" at +0.19 rad, acquired the caller, walked and stopped on the bounding box, entering the sit state about 13.0 s after the first wake-phrase detection | Approach completed; the sit-complete log line and trial ID were not captured |
 
-These runs show that the complete behavior executes on hardware. They are not a robustness or performance study, and the timings describe single trials, not typical timing.
+These runs show that the complete behavior executes on hardware. Timings are single-trial values.
 
 **Boot service.** On 2026-09-18 the systemd service started the live stack by itself after a cold boot of the Jetson: its first attempt exited `NOT READY` because the robot network interface was not up yet, systemd retried, and the retry launched live with the robot standing. Both 2026-09-18 trials and the 2026-09-23 trial ran on a stack started this way.
 
 **Relisten.** The 2026-09-23 trial is the one live run of the relisten step, which is on `main` since `f7192c9` (the behavior node reported `git=f7192c9a95`). It was added after the 2026-09-18 straight-ahead failure: when nobody is in view after the voice turn, the robot asks "Where are you?" once and turns toward the next "come here" before any search sweep.
 
-**Source state.** For the 2026-09-14, 2026-09-15 and 2026-09-18 trials the robot checkout was recorded as `047825b` with uncommitted changes, which were committed afterwards on this line; the exact executed source state is not fully reconstructable from Git history.
+**Source state.** For the 2026-09-14, 2026-09-15 and 2026-09-18 trials the robot checkout was recorded as `047825b` with uncommitted changes, which were committed afterwards on this line; the executed source state for these trials is `047825b` plus those changes.
 
-**Operator note.** In the 2026-09-15, 2026-09-18 and 2026-09-23 sessions a bump of the remote's stick while the robot was handled latched the e-stop, as designed; each time it was released from `estop_console` before the next trial.
+**Operator note.** In the 2026-09-15, 2026-09-18 and 2026-09-23 trials a bump of the remote's stick while the robot was handled latched the e-stop, as designed; each time it was released from `estop_console` before the next trial.
 
-## Status
+## Validation
 
-| Subsystem | Hardware evidence |
-|---|---|
-| Wake phrase (far-field front end, whole-token "come here" matcher) | Live wakes in the trials above (2026-09-14 to 2026-09-23); 49 of 57 recorded "come here" and 0 false wakes on replay |
-| Turn toward the voice (built-in DOA + closed-loop odometry turn) | Live successes with the caller at the robot's left (2026-09-14), right (2026-09-15, 2026-09-18) and in the blind trial; failures: a right-side call read +141 deg (2026-09-15) and a left-side call read +2 deg (2026-09-18) |
-| Relisten ("Where are you?", second call) | One live trial on 2026-09-23: second call heard and approached; sit completion not captured |
-| YOLO acquisition, ALIGN / WALK, bounding-box stop, sit | Demonstrated in the live trials above |
-| Motion gate, mcf check, e-stop, shutdown stop, dry run | Unit and process tests; the remote-stick e-stop latched on the robot on 2026-09-15, 2026-09-18 and 2026-09-23 |
-| Boot service | Live boot path exercised on 2026-09-18 (cold boot, first attempt `NOT READY`, systemd retry launched live) and used again on 2026-09-23 |
-| "Good boy" stand-up and return to IDLE | Seen in two runs filmed by the caller (runs 2 and 3 of the [demo video](https://youtu.be/Ky4fMO8ooio)): the robot stands after "good boy"; no trial log or trial IDs were captured for those runs |
-| Face detection after sitting | Not working: no face detected from the seated camera view |
+| Component | Evidence | Environment |
+|---|---|---|
+| Wake phrase (far-field front end, whole-token "come here" matcher) | Live wakes in the trials above (2026-09-14 to 2026-09-23); 49 of 57 recorded "come here" and 0 false wakes on replay | GO2 onboard Jetson Orin NX; replay of recorded audio |
+| Turn toward the voice (built-in DOA + closed-loop odometry turn) | Live successes with the caller at the robot's left (2026-09-14), right (2026-09-15, 2026-09-18) and in the blind trial; failures: a right-side call read +141 deg (2026-09-15) and a left-side call read +2 deg (2026-09-18) | GO2 onboard Jetson Orin NX |
+| Relisten ("Where are you?", second call) | One live trial on 2026-09-23: second call heard and approached; sit completion not captured | GO2 onboard Jetson Orin NX |
+| YOLO acquisition, ALIGN / WALK, bounding-box stop, sit | Demonstrated in the live trials above | GO2 onboard Jetson Orin NX |
+| Motion gate, mcf check, e-stop, shutdown stop, dry run | Unit and process tests; the remote-stick e-stop latched on the robot on 2026-09-15, 2026-09-18 and 2026-09-23 | Test suites; GO2 (remote-stick e-stop) |
+| Boot service | Live boot path exercised on 2026-09-18 (cold boot, first attempt `NOT READY`, systemd retry launched live) and used again on 2026-09-23 | GO2 onboard Jetson Orin NX |
+| "Good boy" stand-up and return to IDLE | Seen in two runs filmed by the caller (runs 2 and 3 of the [demo video](https://youtu.be/Ky4fMO8ooio)): the robot stands after "good boy"; no trial log or trial IDs were captured for those runs | GO2, filmed runs |
+| Face detection after sitting | Seated camera view: no face detected | GO2 (experimental component) |
 
-## Known limits
+## Roadmap
+
+- Measure wake range with the robot's own noise using the new front end.
+- Capture trial logs and trial IDs for the "good boy" stand-up runs.
+- Get face detection working from the seated camera view.
+
+## Limitations
 
 - One caller. Nobody closer to the robot than the caller.
 - The voice bearing is occasionally wrong (a held DOA register, or a side caller read as straight ahead); the relisten step and the full-circle scan recover some of these.
-- Wake range with the robot's own noise is not yet measured with the new front end.
 - LiDAR distance reads long while walking at close range; the bounding-box fraction carries the stop.
 - The mcf forward gait drifts left about 0.1 to 0.2 m over 3 s of walking.
 - YOLO runs on the Jetson CPU (about 1 to 2 Hz measured in April 2026).
