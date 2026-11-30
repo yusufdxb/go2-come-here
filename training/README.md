@@ -53,8 +53,12 @@ audio_node:
 
 All fit comfortably on an NVIDIA (Blackwell) consumer GPU. Start with base.en.
 
-## What This Does NOT Cover
+## Scope
 
-- Direction-of-arrival estimation (needs mic array hardware)
-- Real-time latency optimization for deployment on Jetson
-- Noise-specific augmentation (worth adding once lab environment is known)
+The pipeline fine-tunes the Whisper wake-phrase detector on recorded audio. At runtime,
+direction-of-arrival comes from the mic array hardware (`come_here_audio`).
+
+## Roadmap
+
+- Optimize real-time latency for deployment on Jetson.
+- Add noise-specific augmentation once the lab environment is known.
