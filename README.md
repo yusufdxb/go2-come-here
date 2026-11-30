@@ -112,7 +112,7 @@ Live end-to-end trials on the physical GO2, running onboard the Jetson Orin NX. 
 | 2026-09-18 | `20260918T204123-002` | Robot's right | Bearing -74 deg, turned -71 deg, one 23 deg align turn, walk, bounding-box stop (0.83 of frame height), sit; `DONE: sitting` about 12.5 s after wake-phrase detection | Success |
 | 2026-09-23 | Not captured | Not recorded | First call read +0.09 rad (ahead), no turn, nobody in view; the robot asked "Where are you?", heard a second "come here" at +0.19 rad, acquired the caller, walked and stopped on the bounding box, entering the sit state about 13.0 s after the first wake-phrase detection | Approach completed; the sit-complete log line and trial ID were not captured |
 
-These runs show that the complete behavior executes on hardware. Timings are single-trial values.
+These runs show that the complete behavior executes on hardware. They show execution, not robustness or performance; timings are single-trial values.
 
 **Boot service.** On 2026-09-18 the systemd service started the live stack by itself after a cold boot of the Jetson: its first attempt exited `NOT READY` because the robot network interface was not up yet, systemd retried, and the retry launched live with the robot standing. Both 2026-09-18 trials and the 2026-09-23 trial ran on a stack started this way.
 
@@ -133,7 +133,7 @@ These runs show that the complete behavior executes on hardware. Timings are sin
 | Motion gate, mcf check, e-stop, shutdown stop, dry run | Unit and process tests; the remote-stick e-stop latched on the robot on 2026-09-15, 2026-09-18 and 2026-09-23 | Test suites; GO2 (remote-stick e-stop) |
 | Boot service | Live boot path exercised on 2026-09-18 (cold boot, first attempt `NOT READY`, systemd retry launched live) and used again on 2026-09-23 | GO2 onboard Jetson Orin NX |
 | "Good boy" stand-up and return to IDLE | Seen in two runs filmed by the caller (runs 2 and 3 of the [demo video](https://youtu.be/Ky4fMO8ooio)): the robot stands after "good boy"; no trial log or trial IDs were captured for those runs | GO2, filmed runs |
-| Face detection after sitting | Seated camera view: no face detected | GO2 (experimental component) |
+| Face detection after sitting | Not working: no face detected from the seated camera view | GO2 (experimental component) |
 
 ## Roadmap
 
