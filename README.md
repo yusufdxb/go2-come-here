@@ -102,6 +102,10 @@ Each trial appends a JSON line to `~/come_here_trials/trials.jsonl` (git commit,
 
 Live end-to-end trials on the physical GO2, running onboard the Jetson Orin NX. The full sequence is wake phrase, caller direction, turn, visual person acquisition, approach, stop, sit. Each row is one trial, successes and failures alike. Only the trials listed here are claimed as live end-to-end results; the trial logs from 2026-09-14 and 2026-09-15 also hold dry runs, staged tests and attempts that did not complete.
 
+### Logged trials
+
+These are the trials with saved logs, not every run.
+
 | Date | Trial ID | Caller | What happened | Result |
 |---|---|---|---|---|
 | 2026-09-14 | `19700105T111547-001` (robot clock unset) | Robot's left, about 90 deg | Bearing +34 deg, turn, one search turn, align, walk, bounding-box stop, sit | Success |
@@ -144,6 +148,7 @@ These runs show that the complete behavior executes on hardware. They show execu
 ## Limitations
 
 - One caller. Nobody closer to the robot than the caller.
+- Person detection carries no identity. The robot approaches the person it detects, who may not be the caller.
 - The voice bearing is occasionally wrong (a held DOA register, or a side caller read as straight ahead); the relisten step and the full-circle scan recover some of these.
 - LiDAR distance reads long while walking at close range; the bounding-box fraction carries the stop.
 - The mcf forward gait drifts left about 0.1 to 0.2 m over 3 s of walking.
