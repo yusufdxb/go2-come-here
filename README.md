@@ -118,7 +118,7 @@ These runs show that the complete behavior executes on hardware. Timings are sin
 
 **Relisten.** The 2026-09-23 trial is the one live run of the relisten step, which is on `main` since `f7192c9` (the behavior node reported `git=f7192c9a95`). It was added after the 2026-09-18 straight-ahead failure: when nobody is in view after the voice turn, the robot asks "Where are you?" once and turns toward the next "come here" before any search sweep.
 
-**Source state.** For the 2026-09-14, 2026-09-15 and 2026-09-18 trials the robot checkout was recorded as `047825b` with uncommitted changes, which were committed afterwards on this line; the executed source state for these trials is `047825b` plus those changes.
+**Source state.** For the 2026-09-14, 2026-09-15 and 2026-09-18 trials the robot checkout was recorded as `047825b` with uncommitted changes, which were committed afterwards on this line; Git history does not fully reconstruct the exact executed source state.
 
 **Operator note.** In the 2026-09-15, 2026-09-18 and 2026-09-23 trials a bump of the remote's stick while the robot was handled latched the e-stop, as designed; each time it was released from `estop_console` before the next trial.
 
