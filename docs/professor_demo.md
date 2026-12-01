@@ -7,8 +7,8 @@ whole demo.
 
 Status: every step below is implemented and exercised in software (unit tests,
 a multi-process dry run, a mock-mode launch). The lab ladder in this document is the
-on-robot validation procedure; dated live results are in the
-[README](../README.md#live-hardware-result). The live results in the README used the built-in DOA and a sit step, not the exact build described here. Record failures as well as successes.
+on-robot validation procedure; dated live results are in
+[RESULTS.md](RESULTS.md). The live results there used the built-in DOA and a sit step, not the exact build described here. Record failures as well as successes.
 
 ## What runs
 
