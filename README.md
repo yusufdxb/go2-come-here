@@ -6,14 +6,14 @@
 
 A "come here" behavior for the [Unitree GO2](https://www.unitree.com/go2) quadruped: say *"come here"* and the robot turns toward your voice, walks up to you, stops about 0.8 m away and sits. Everything runs on the robot's Jetson Orin NX, with no network dependency at runtime.
 
+**From the wake phrase to seated at the caller in about 12.8 s, fully onboard**
+
+One blind on-robot trial, caller position undisclosed.
+
 <p align="center">
-  <a href="https://youtu.be/Ky4fMO8ooio"><img src="docs/media/demo-thumbnail.jpg" width="480" alt="come-here demo video: a frame from the third live run, the GO2 walking toward the caller"></a>
+  <a href="https://youtu.be/Ky4fMO8ooio"><img src="docs/media/demo-thumbnail.jpg" width="700" alt="come-here demo video: a frame from the third live run, the GO2 walking toward the caller"></a>
 </p>
 <p align="center"><sub>Three live runs on the GO2 (click to watch). Sped-up stretches are labeled; speech plays at real speed.</sub></p>
-
-## Headline result
-
-**From the wake phrase to seated at the caller in about 12.8 s, fully onboard**<br><sub>One blind on-robot trial, caller position undisclosed.</sub>
 
 ## What it does
 
