@@ -209,3 +209,49 @@ def test_estop_and_inhibit_are_independent(gate):
     gate.engage_estop()
     gate.inhibit(None)
     assert gate.on_command([0.0, 0.0], now_s=0.0).action == NONE  # still e-stopped
+
+
+# -- check(): the same rules for bridge-generated motion (the voice turn) --
+
+def test_check_passes_a_valid_yaw_only_command_without_arming(gate):
+    d = gate.check(0.0, 0.8)
+    assert (d.action, d.vx, d.yaw_rate, d.reason) == (MOVE, 0.0, 0.8, 'ok')
+    assert not gate.active
+    assert gate.on_tick(now_s=0.0).action == NONE   # nothing armed to republish
+
+
+def test_check_clamps_like_on_command(gate):
+    d = gate.check(0.0, 2.5)
+    assert (d.action, d.yaw_rate, d.reason) == (MOVE, 1.0, 'clamped')
+
+
+@pytest.mark.parametrize('vx,yaw,reason', [
+    (0.0, math.nan, 'non_finite'),
+    (0.0, math.inf, 'non_finite'),
+    (0.0, 3.5, 'absurd'),
+    (2.0, 0.0, 'absurd'),
+    (0.3, 0.5, 'combined'),
+    (0.0, 0.0, 'zero'),
+    ('x', 0.5, 'malformed'),
+])
+def test_check_rejects_what_on_command_rejects(gate, vx, yaw, reason):
+    d = gate.check(vx, yaw)
+    assert (d.action, d.reason) == (STOP, reason)
+
+
+def test_check_respects_estop_inhibit_and_rearm(gate):
+    gate.engage_estop()
+    assert gate.check(0.0, 0.5).action == NONE
+    gate.release_estop()
+    assert (gate.check(0.0, 0.5).action, gate.check(0.0, 0.5).reason) == (STOP, 'rearm_required')
+    gate.on_command([0.0, 0.0], now_s=0.0)          # zero command clears rearm
+    assert gate.check(0.0, 0.5).action == MOVE
+    gate.inhibit('motion_mode')
+    assert gate.check(0.0, 0.5).reason == 'inhibited:motion_mode'
+
+
+def test_check_does_not_change_gate_state(gate):
+    gate.on_command([0.5, 0.0], now_s=0.0)
+    gate.check(0.0, math.nan)
+    assert gate.active
+    assert gate.on_tick(now_s=0.1).action == MOVE

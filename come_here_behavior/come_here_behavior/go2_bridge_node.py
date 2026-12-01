@@ -499,6 +499,12 @@ class Go2BridgeNode(Node):
             fallback_deg_per_sec=self._deg_per_sec,
             prefer_ccw_beyond_rad=self._rotate_prefer_ccw_beyond_rad,
         )
+        # The turn's Move commands get the same gate rules as cmd_velocity.
+        first = self._gate.check(0.0, controller.sign * self._rotate_yaw_rate)
+        if first.action != MOVE:
+            self._warn_throttled(
+                'rotate_gate', f'cmd_rotate ignored: gate rejected ({first.reason})')
+            return
         # The rotation replaces any armed velocity command.
         self._gate.disarm('rotate')
 
@@ -542,6 +548,7 @@ class Go2BridgeNode(Node):
     def _rotate_worker(self, generation, controller, target_rad, cancel_event):
         """Drive the RotateController at 20 Hz, then StopMove. Abort on cancel."""
         start = time.monotonic()
+        gate_reason = None
         while True:
             if cancel_event.is_set() or self._gate.estopped or self._gate.inhibited:
                 # A newer command preempted us, or motion was blocked; whoever
@@ -551,7 +558,11 @@ class Go2BridgeNode(Node):
             step = controller.step(self._now(), yaw, stamp)
             if step.done:
                 break
-            self._publish_move(0.0, step.yaw_rate)
+            decision = self._gate.check(0.0, step.yaw_rate)
+            if decision.action != MOVE:
+                gate_reason = f'gate:{decision.reason}'
+                break
+            self._publish_move(decision.vx, decision.yaw_rate)
             time.sleep(0.05)
 
         with self._rotate_lock:
@@ -561,16 +572,16 @@ class Go2BridgeNode(Node):
         result = {
             'target_rad': round(target_rad, 3),
             'mode': 'closed_loop' if controller.closed_loop else 'timed',
-            'reason': step.reason,
+            'reason': gate_reason or step.reason,
             'turned_rad': round(controller.turned_rad, 3) if controller.closed_loop else None,
             'seconds': round(time.monotonic() - start, 2),
         }
         msg = String()
         msg.data = json.dumps(result)
         self._rotate_result_pub.publish(msg)
-        log = self.get_logger().info if step.reason in ('reached', 'timed', 'overshoot') \
+        log = self.get_logger().info if result['reason'] in ('reached', 'timed', 'overshoot') \
             else self.get_logger().warn
-        log(f'rotate gen={generation} {step.reason}: target {target_rad:+.2f} rad, '
+        log(f'rotate gen={generation} {result["reason"]}: target {target_rad:+.2f} rad, '
             f'turned {result["turned_rad"]} rad in {result["seconds"]}s ({result["mode"]})')
 
     # -- cmd_sit / cmd_stand (optional post-arrival sequence) --

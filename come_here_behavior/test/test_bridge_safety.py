@@ -436,6 +436,57 @@ def test_rotate_without_odometry_falls_back_to_the_timed_turn():
         n.destroy_node()
 
 
+def test_rotate_moves_go_through_the_gate(monkeypatch):
+    """A turn step the gate rejects stops the robot instead of reaching the Sport topic."""
+    from come_here_behavior import rotate_controller
+    n = _make_node(dry_run=True, cmd_z=1.0, max_yaw_rate=1.0, deg_per_sec=90.0)
+    n._now = time.monotonic
+    calls = {'n': 0}
+    real_step = rotate_controller.RotateController.step
+
+    def bad_step(self, now, yaw=None, yaw_stamp_s=None):
+        calls['n'] += 1
+        if calls['n'] >= 3:
+            return rotate_controller.RotateStep(math.nan, False, 'turning')
+        return real_step(self, now, yaw, yaw_stamp_s)
+
+    monkeypatch.setattr(rotate_controller.RotateController, 'step', bad_step)
+    results = []
+    n._rotate_result_pub = FakePub()
+    try:
+        msg = Float64()
+        msg.data = math.radians(90)
+        n._rotate_cb(msg)
+        time.sleep(0.4)
+        assert n._last_was_zero, 'rejected turn step did not stop the robot'
+        moves = _moves(n)
+        assert len(moves) == 2 and all(math.isfinite(m['z']) for m in moves)
+        results = [json.loads(m.data) for m in n._rotate_result_pub.msgs]
+        assert results and results[-1]['reason'] == 'gate:non_finite'
+    finally:
+        n.destroy_node()
+
+
+def test_rotate_rate_is_clamped_by_the_gate(monkeypatch):
+    from come_here_behavior import rotate_controller
+    n = _make_node(dry_run=True, cmd_z=1.0, max_yaw_rate=1.0, deg_per_sec=90.0)
+    n._now = time.monotonic
+
+    def fast_step(self, now, yaw=None, yaw_stamp_s=None):
+        return rotate_controller.RotateStep(2.0 * self.sign, False, 'turning')
+
+    monkeypatch.setattr(rotate_controller.RotateController, 'step', fast_step)
+    try:
+        msg = Float64()
+        msg.data = math.radians(45)
+        n._rotate_cb(msg)
+        time.sleep(0.2)
+        n._preempt_rotation()
+        assert _moves(n) and all(abs(m['z']) <= 1.0 for m in _moves(n))
+    finally:
+        n.destroy_node()
+
+
 class _Remote:
     def __init__(self, lx=0.0, ly=0.0, rx=0.0, ry=0.0, keys=0):
         self.lx, self.ly, self.rx, self.ry, self.keys = lx, ly, rx, ry, keys

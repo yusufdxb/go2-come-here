@@ -143,6 +143,45 @@ class MotionGate:
         reason = 'clamped' if (clamped_vx != vx or clamped_yaw != yaw_rate) else 'ok'
         return GateDecision(MOVE, clamped_vx, clamped_yaw, reason)
 
+    def check(self, vx: float, yaw_rate: float) -> GateDecision:
+        """Apply the ``on_command`` rules to one command without arming anything.
+
+        For motion the bridge generates itself (the closed-loop voice turn):
+        it gets the same latch, inhibit, rearm, finiteness, reject, combined-axis
+        and clamp rules as ``cmd_velocity``, but the gate's republish and
+        watchdog state stay untouched. A rejection is a STOP decision; the
+        caller must stop the robot.
+        """
+        if self._estopped:
+            return GateDecision(NONE, reason='estopped')
+        if self._inhibit_reason is not None:
+            return GateDecision(STOP, reason=f'inhibited:{self._inhibit_reason}')
+        if self._rearm_required:
+            return GateDecision(STOP, reason='rearm_required')
+        try:
+            vx = float(vx)
+            yaw_rate = float(yaw_rate)
+        except (TypeError, ValueError):
+            return GateDecision(STOP, reason='malformed')
+        if not (math.isfinite(vx) and math.isfinite(yaw_rate)):
+            return GateDecision(STOP, reason='non_finite')
+        lim = self._limits
+        if abs(vx) > lim.reject_vx_above or abs(yaw_rate) > lim.reject_yaw_rate_above:
+            return GateDecision(STOP, reason='absurd')
+        moving_x = abs(vx) >= lim.zero_epsilon
+        moving_yaw = abs(yaw_rate) >= lim.zero_epsilon
+        if not moving_x and not moving_yaw:
+            return GateDecision(STOP, reason='zero')
+        if moving_x and moving_yaw and not lim.allow_combined:
+            return GateDecision(STOP, reason='combined')
+        clamped_vx = max(-lim.max_vx, min(vx, lim.max_vx)) if moving_x else 0.0
+        clamped_yaw = (
+            max(-lim.max_yaw_rate, min(yaw_rate, lim.max_yaw_rate))
+            if moving_yaw else 0.0
+        )
+        reason = 'clamped' if (clamped_vx != vx or clamped_yaw != yaw_rate) else 'ok'
+        return GateDecision(MOVE, clamped_vx, clamped_yaw, reason)
+
     def on_tick(self, now_s: float) -> GateDecision:
         """Periodic republish of the armed command, or a watchdog stop."""
         if self._estopped or self._inhibit_reason is not None or not self._active:
