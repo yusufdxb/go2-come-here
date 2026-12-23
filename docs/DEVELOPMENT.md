@@ -82,3 +82,19 @@ Run pytest from inside each package: every package ships a `test/__init__.py`, a
 - Measure wake range with the robot's own noise using the new front end.
 - Capture trial logs and trial IDs for the "good boy" stand-up runs.
 - Get face detection working from the seated camera view.
+
+## The behavior and the packages in brief
+
+- Wakes on the spoken phrase "come here" and replies "I am coming."
+- Turns toward the voice; without a confident direction estimate it does not walk.
+- Finds the caller on camera, walks up, stops once they fill most of the frame height, and sits.
+- If nobody is in view after the turn, asks "Where are you?" once and turns toward the next call.
+- Stands back up on "good boy" and listens for the next "come here".
+
+- `come_here_audio`: wake phrase detection with Whisper, the microphone front end and the voice direction.
+- `come_here_perception`: person detection with YOLO on the front camera.
+- `come_here_behavior`: the state machine, the GO2 bridge and the motion gate.
+- `come_here_bringup`: launch files and the demo configuration.
+- `come_here_msgs`: message definitions.
+
+The motion gate rejects malformed velocity commands and clamps valid ones, an e-stop latches in both the bridge and the state machine, and the bridge refuses all motion unless the robot reports its `mcf` sport mode. The state diagram and safety design are in [docs/DEVELOPMENT.md](DEVELOPMENT.md).

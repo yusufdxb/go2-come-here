@@ -32,3 +32,22 @@ The full list. The README carries the main five.
 - The mcf forward gait drifts left about 0.1 to 0.2 m over 3 s of walking.
 - YOLO runs on the Jetson CPU (about 1 to 2 Hz measured in April 2026).
 - The camera publisher script that feeds `/camera/image_raw` lives on the robot's payload, not in this repository.
+
+## Summary, formerly on the front page
+
+| Component | Evidence | Environment |
+|---|---|---|
+| Wake phrase | Live wakes; 49 of 57 and 0 false wakes on replay | GO2; recorded audio |
+| Turn toward the voice | Left, right and blind-trial successes; 2 wrong bearings | GO2 |
+| Relisten | 1 live trial; sit completion not captured | GO2 |
+| Acquire, align, walk, stop, sit | Logged live trials | GO2 |
+| Motion gate, e-stop, shutdown stop, dry run | Unit and process tests; remote-stick e-stop on the robot | Tests; GO2 |
+| Boot service | Live start after a cold boot, one systemd retry | GO2 |
+| "Good boy" stand-up | 2 filmed runs, no trial logs | GO2, filmed |
+| Face detection after sitting | Not working | GO2, experimental |
+
+- One caller, and nobody closer to the robot than the caller.
+- Person detection carries no identity. The robot approaches the person it detects, who may not be the caller.
+- The voice bearing is occasionally wrong; the relisten step and a full-circle scan recover some of these.
+- The trials show execution, not robustness or performance; timings are single-trial values.
+- Person detection runs on the Jetson CPU, at about 1 to 2 Hz when last measured.
