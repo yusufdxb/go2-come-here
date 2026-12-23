@@ -287,3 +287,15 @@ arguments: `dry_run` (default true), `use_mock`, `camera`, `camera_script`,
 `respeaker_profile`, `adaptive_gate`, `max_walk_distance_m`, `trial_log_dir`,
 `skip_turn_to_sound` (default false), `doa_offset_deg`, `doa_mirror`,
 `direction_confidence_threshold`.
+
+## Quick start
+
+```bash
+source scripts/demo_env.sh
+./scripts/demo_preflight.sh                                              # never moves the robot
+ros2 launch come_here_bringup professor_demo.launch.py                   # dry run: robot never moves
+ros2 launch come_here_bringup professor_demo.launch.py dry_run:=false    # live
+ros2 run come_here_behavior estop_console                                # second terminal
+```
+
+`professor_demo.launch.py` is the supported launch file for this behavior; [docs/professor_demo.md](professor_demo.md) is its operator runbook. Build and test steps are in [docs/DEVELOPMENT.md](DEVELOPMENT.md#build-and-test).

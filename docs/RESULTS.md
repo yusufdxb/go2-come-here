@@ -37,3 +37,17 @@ The [demo video](https://youtu.be/Ky4fMO8ooio) shows three live runs on the GO2,
 ## Trial log format
 
 Each trial appends a JSON line to `~/come_here_trials/trials.jsonl` (git commit, wake source and latency, acquisition latency, ALIGN/WALK counts, lost events, stop reason, final bounding box, e-stop, success). `ros2 run come_here_behavior trial_report` prints a PASS/FAIL table and records operator verdicts.
+
+## Summary table
+
+**From the wake phrase to seated at the caller in about 12.8 s, fully onboard**
+
+One blind on-robot trial, caller position undisclosed.
+
+| Measure | Value | Basis |
+|---|---|---|
+| Wake phrase to seated, blind trial | about 12.8 s | 1 on-robot trial |
+| Wake phrase to seated, caller at the right | about 12.5 s | 1 on-robot trial |
+| "come here" detected on audio replay | 49 of 57 | Recorded audio |
+| False wakes on audio replay | 0 | Recorded audio |
+| Logged live trials, successes and failures | 7 | [docs/RESULTS.md](RESULTS.md) |
